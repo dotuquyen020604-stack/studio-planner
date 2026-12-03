@@ -300,8 +300,10 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   l.href=u;l.download=`studio-layout-${new Date().toLocaleDateString('sv')}.json`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#bkmsg').textContent='Backup file downloaded.'}
  else if(a==='copy'){const t=$('#code');t.value=JSON.stringify(S);t.select();navigator.clipboard?.writeText(t.value).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select & copy'})}
  else if(a==='paste'){try{const v=JSON.parse($('#code').value);if(!Array.isArray(v.items))throw 0;snap();S=norm(v);sel=selFx=null;render()}catch(err){b.textContent='Not valid code'}}});
+$('#side').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sname'){e.preventDefault();$('#side [data-a="save"]').click()}});
 $('#side').addEventListener('change',e=>{const t=e.target,o=byId(sel),num=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));
  if(t.id==='ufile'){const f=t.files&&t.files[0];if(!f)return;f.text().then(x=>{try{const v=JSON.parse(x);if(!v||!Array.isArray(v.items))throw 0;snap();S=norm(v);sel=selFx=null;render();$('#side details').open=true;$('#bkmsg').textContent=`Opened ${f.name}.`}catch(err){$('#bkmsg').textContent='That file is not a planner backup.'}});return}
+ if(t.id==='sname'||t.id==='code')return; /* typing a name or code must not redraw the panel (it would empty the box before Save reads it) */
  snap();
  if(t.dataset.k&&selFx){const f=S.fx[selFx],k=t.dataset.k;if(k==='side'){f.side=t.value;f.pos=0}else f[k]=Math.round(+t.value)||0;fitFx(selFx)}
  else if(t.id==='iname'&&o)o.name=t.value.slice(0,40)||o.name;else if(t.id==='iw'&&o)o.w=num(t.value,10,600);else if(t.id==='id'&&o)o.d=num(t.value,10,600);
