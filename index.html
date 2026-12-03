@@ -69,7 +69,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
 <header>
   <div><h1>Studio room planner</h1><div class="hint" style="padding:4px 0 0">Your séjour drawn to scale. Drag furniture, click a door or the WC to change it, then check the warnings on the right.</div></div>
   <div class="stats" id="stats"></div>
-  <div class="tools"><button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button><button id="turn">Turn view</button><button id="v3" class="pri">3D view</button></div>
+  <div class="tools"><button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button><button id="turn">Turn view</button><button id="theme" title="Switch between automatic, light and dark colours">Theme: Auto</button><button id="v3" class="pri">3D view</button></div>
 </header>
 <main>
   <aside>
@@ -104,12 +104,17 @@ const mk=(t,x,y,r=0,w,d)=>{const c=CATM[t];return{id:Math.random().toString(36).
 const PRESETS={
  'Cosy living':()=>[mk('rug',125,330,90),mk('bed2',180,95),mk('plant',28,28),mk('sofa',205,330,90),mk('ctab',110,330,90),mk('tv',20,330,270),mk('lamp',225,210),mk('kit',30,560,270),mk('stab',95,500,0,70,70),mk('chair',95,438),mk('chair',95,562,180),mk('fridge',33,683,270)],
  'Work from home':()=>[mk('rug',125,120,90),mk('sbed',202,120,90),mk('ctab',105,120,90),mk('desk',30,230,270),mk('ochair',90,230,90),mk('shelf',235,300,90),mk('plant',25,380),mk('kit',30,560,270),mk('stab',95,500,0,70,70),mk('chair',95,438),mk('chair',95,562,180),mk('fridge',33,683,270)]};
-const defFx=()=>({closet:{x:143,y:570,w:107,h:67},wc:{x:133,y:725,w:117,h:165},part:{x:137,y:512,w:6,h:58},
- door:{side:'right',pos:641,w:71,hinge:'a',swing:'in'},wcdoor:{side:'top',pos:23,w:71,hinge:'a',swing:'out'},
- wins:[[0,44],[145,325],[425,712],[810,890]]});
+/* Closet, WC, doors and windows as measured on the 250×890 cm plan, scaled to the room's current size. */
+const defFx=(W=250,L=890)=>{const X=v=>Math.round(v*W/250),Y=v=>Math.round(v*L/890);return{
+ closet:{x:X(143),y:Y(570),w:X(107),h:Y(67)},wc:{x:X(133),y:Y(725),w:X(117),h:Y(165)},part:{x:X(137),y:Y(512),w:6,h:Y(58)},
+ door:{side:'right',pos:Y(641),w:71,hinge:'a',swing:'in'},wcdoor:{side:'top',pos:X(23),w:71,hinge:'a',swing:'out'},
+ wins:[[0,44],[145,325],[425,712],[810,890]].map(([a,b])=>[Y(a),Y(b)])}};
 const def=()=>({v:2,W:250,L:890,floor:'wood',wall:'#ffffff',grid:true,horiz:true,fx:defFx(),items:PRESETS['Cosy living']()});
+/* A layout saved before fixtures followed the room size can have them outside the walls: put them back, keeping the doors' settings. */
+function repairFx(s){const F=s.fx,out=['closet','wc','part'].some(k=>F[k].x<0||F[k].y<0||F[k].x+F[k].w>s.W+1||F[k].y+F[k].h>s.L+1)||F.wins.some(([a,b])=>b>s.L+1);
+ if(!out)return;const n=defFx(s.W,s.L);n.door={...F.door,pos:F.door.side===n.door.side?n.door.pos:F.door.pos};n.wcdoor={...F.wcdoor};s.fx=n}
 /* v2: the real WC door is on the WC's top side (facing the entrance), opening into the room, hinge away from the entrance */
-const norm=v=>{const s={...def(),...v};if(!(v&&v.v>=2)){s.fx={...s.fx,wcdoor:defFx().wcdoor};s.v=2}return s};
+const norm=v=>{const s={...def(),...v};if(!(v&&v.v>=2)){s.fx={...s.fx,wcdoor:defFx().wcdoor};s.v=2}repairFx(s);return s};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -228,6 +233,14 @@ function wallSnap(o){if(o.r%90)return;const sw=o.r%180!==0,hx=(sw?o.d:o.w)/2,hy=
 function fitFx(k){const o=S.fx[k];if(o.side){const wl=wallOf(o,k==='wcdoor');o.w=clamp(o.w,30,wl.a1-wl.a0);o.pos=clamp(o.pos,0,wl.a1-wl.a0-o.w)}
  else{o.w=clamp(o.w,5,S.W);o.h=clamp(o.h,5,S.L);o.x=clamp(o.x,0,S.W-o.w);o.y=clamp(o.y,0,S.L-o.h)}}
 const r5=v=>Math.round(v/5)*5;
+/* Changing the room size stretches everything with it, so nothing ends up outside the walls. */
+function resizeRoom(W2,L2){const a=W2/S.W,b=L2/S.L,F=S.fx,R=Math.round,along=s=>s==='left'||s==='right'?b:a;
+ for(const k of['closet','wc']){const r=F[k];r.x=R(r.x*a);r.w=R(r.w*a);r.y=R(r.y*b);r.h=R(r.h*b)}
+ F.part.x=R(F.part.x*a);F.part.y=R(F.part.y*b);F.part.h=R(F.part.h*b);
+ F.door.pos=R(F.door.pos*along(F.door.side));F.wcdoor.pos=R(F.wcdoor.pos*along(F.wcdoor.side));
+ F.wins=F.wins.map(([p,q])=>[R(p*b),R(q*b)]);
+ for(const o of S.items){o.x=R(o.x*a*2)/2;o.y=R(o.y*b*2)/2}
+ S.W=W2;S.L=L2;for(const k of['closet','wc','part','door','wcdoor'])fitFx(k)}
 const svg=$('#plan');
 svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.item'),f=e.target.closest('.fxe'),hd=e.target.closest('.hdl'),p=pt(e);
  if(hd){const sx=+hd.dataset.sx,sy=+hd.dataset.sy,before=JSON.stringify(S);
@@ -255,6 +268,12 @@ function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}
 $('#cat').innerHTML=CAT.map(([t,n,w,d])=>`<button data-add="${t}">${n}<small>${w}×${d}</small></button>`).join('');
 $('#cat').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add)});
+/* Theme: Auto follows the computer's setting; Light and Dark are remembered. */
+const rootEl=document.documentElement,hostTheme=rootEl.getAttribute('data-theme');let theme=store.get('rp-theme')||'auto';
+function applyTheme(){if(theme==='auto'){hostTheme?rootEl.setAttribute('data-theme',hostTheme):rootEl.removeAttribute('data-theme')}else rootEl.setAttribute('data-theme',theme);
+ $('#theme').textContent=`Theme: ${theme[0].toUpperCase()+theme.slice(1)}`}
+$('#theme').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('rp-theme',theme);applyTheme();if(mode3&&R3)build3()};
+applyTheme();
 $('#undo').onclick=undo;$('#redo').onclick=redo;$('#turn').onclick=()=>{S.horiz=!S.horiz;render()};
 $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=byId(sel),a=b.dataset.a,saves=store.get('rp-saves')||{},f=selFx&&S.fx[selFx];
  if(a==='rl'&&o)rotate(o,-45);else if(a==='rr'&&o)rotate(o,90);
@@ -262,7 +281,7 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(a==='del'&&o){snap();S.items=S.items.filter(i=>i!==o);sel=null;render()}
  else if(a==='swing'&&f){snap();f.swing=f.swing==='in'?'out':'in';render()}
  else if(a==='hinge'&&f){snap();f.hinge=f.hinge==='a'?'b':'a';render()}
- else if(a==='fxreset'){snap();S.fx=defFx();render()}
+ else if(a==='fxreset'){snap();S.fx=defFx(S.W,S.L);render()}
  else if(b.dataset.fxsel){selFx=b.dataset.fxsel;sel=null;render()}
  else if(a==='clear'){snap();S.items=[];sel=null;render()}
  else if(b.dataset.pre){snap();S.items=PRESETS[b.dataset.pre]();sel=null;render()}
@@ -279,7 +298,7 @@ $('#side').addEventListener('change',e=>{const t=e.target,o=byId(sel),num=(v,a,b
  snap();
  if(t.dataset.k&&selFx){const f=S.fx[selFx],k=t.dataset.k;if(k==='side'){f.side=t.value;f.pos=0}else f[k]=Math.round(+t.value)||0;fitFx(selFx)}
  else if(t.id==='iname'&&o)o.name=t.value.slice(0,40)||o.name;else if(t.id==='iw'&&o)o.w=num(t.value,10,600);else if(t.id==='id'&&o)o.d=num(t.value,10,600);
- else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='rw')S.W=num(t.value,150,600);else if(t.id==='rl')S.L=num(t.value,200,1500);
+ else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='rw')resizeRoom(num(t.value,150,600),S.L);else if(t.id==='rl')resizeRoom(S.W,num(t.value,200,1500));
  else if(t.id==='fl')S.floor=t.value;else if(t.id==='gr')S.grid=t.checked;render()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase(),o=byId(sel);
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
