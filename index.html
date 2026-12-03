@@ -311,7 +311,11 @@ $('#mbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(m==='done'){sel=selFx=null;render()}else $(`#side [data-a="${m}"]`)?.click()});
 let lastBox='';new ResizeObserver(()=>{const k=svg.clientWidth+'x'+svg.clientHeight;if(k!==lastBox){lastBox=k;if(!mode3)render()}}).observe(svg);
 function add(t){snap();const o=mk(t,S.W/2,S.L*.3);S.items.push(o);sel=o.id;selFx=null;VC=S.horiz?[o.y,-o.x]:[o.x,o.y];render();if(mob.matches)scrollTo({top:0,behavior:'smooth'})}
-function rotate(o,d){snap();o.r=((o.r+d)%360+360)%360;wallSnap(o);render()}
+/* After turning, slide the piece back inside the walls (when it fits), so turning a long piece near a wall does not push it through. */
+function keepIn(o){const p=poly(o),xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ if(x1-x0<=S.W){if(x0<0)o.x-=x0;else if(x1>S.W)o.x-=x1-S.W}if(y1-y0<=S.L){if(y0<0)o.y-=y0;else if(y1>S.L)o.y-=y1-S.L}
+ o.x=Math.round(o.x*2)/2;o.y=Math.round(o.y*2)/2}
+function rotate(o,d){snap();o.r=((o.r+d)%360+360)%360;keepIn(o);wallSnap(o);render()}
 function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}
 const CATG=[['Living',['sofa','sbed','arm','ctab','tv','rug']],['Sleeping',['bed1','bed2','ward']],['Kitchen and dining',['kit','fridge','stab','dtab','chair']],['Work and storage',['desk','ochair','shelf','shoe']],['Decor',['plant','lamp']]];
