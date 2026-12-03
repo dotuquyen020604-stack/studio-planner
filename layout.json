@@ -1,0 +1,195 @@
+{
+ "v": 2,
+ "W": 250,
+ "L": 890,
+ "floor": "wood",
+ "wall": "#ffffff",
+ "grid": true,
+ "horiz": true,
+ "fx": {
+  "closet": {
+   "x": 143,
+   "y": 570,
+   "w": 107,
+   "h": 67
+  },
+  "wc": {
+   "x": 133,
+   "y": 725,
+   "w": 117,
+   "h": 165
+  },
+  "part": {
+   "x": 137,
+   "y": 512,
+   "w": 6,
+   "h": 58
+  },
+  "door": {
+   "side": "right",
+   "pos": 641,
+   "w": 71,
+   "hinge": "a",
+   "swing": "in"
+  },
+  "wcdoor": {
+   "side": "top",
+   "pos": 23,
+   "w": 71,
+   "hinge": "a",
+   "swing": "out"
+  },
+  "wins": [
+   [
+    0,
+    44
+   ],
+   [
+    145,
+    325
+   ],
+   [
+    425,
+    712
+   ],
+   [
+    810,
+    890
+   ]
+  ]
+ },
+ "items": [
+  {
+   "id": "tquidty",
+   "t": "rug",
+   "name": "Rug",
+   "w": 160,
+   "d": 230,
+   "x": 125,
+   "y": 330,
+   "r": 90,
+   "color": "#e7a3a9"
+  },
+  {
+   "id": "q3zqx55",
+   "t": "bed2",
+   "name": "Double bed",
+   "w": 140,
+   "d": 190,
+   "x": 180,
+   "y": 95,
+   "r": 0,
+   "color": "#d9c9b5"
+  },
+  {
+   "id": "elgbdlw",
+   "t": "plant",
+   "name": "Plant",
+   "w": 45,
+   "d": 45,
+   "x": 28,
+   "y": 28,
+   "r": 0,
+   "color": "#5b9a5f"
+  },
+  {
+   "id": "7nyb2s0",
+   "t": "sofa",
+   "name": "Sofa",
+   "w": 200,
+   "d": 90,
+   "x": 205,
+   "y": 330,
+   "r": 90,
+   "color": "#8a9bb0"
+  },
+  {
+   "id": "cfahlxh",
+   "t": "ctab",
+   "name": "Coffee table",
+   "w": 100,
+   "d": 50,
+   "x": 110,
+   "y": 330,
+   "r": 90,
+   "color": "#a77b55"
+  },
+  {
+   "id": "ngzedoq",
+   "t": "tv",
+   "name": "TV unit",
+   "w": 160,
+   "d": 40,
+   "x": 20,
+   "y": 330,
+   "r": 270,
+   "color": "#5d5d63"
+  },
+  {
+   "id": "3rfpztf",
+   "t": "lamp",
+   "name": "Floor lamp",
+   "w": 40,
+   "d": 40,
+   "x": 225,
+   "y": 210,
+   "r": 0,
+   "color": "#e8c45c"
+  },
+  {
+   "id": "qhxys54",
+   "t": "kit",
+   "name": "Kitchenette",
+   "w": 180,
+   "d": 60,
+   "x": 30,
+   "y": 560,
+   "r": 270,
+   "color": "#bfc5c9"
+  },
+  {
+   "id": "hhuiksq",
+   "t": "stab",
+   "name": "Small table",
+   "w": 70,
+   "d": 70,
+   "x": 95,
+   "y": 500,
+   "r": 0,
+   "color": "#a77b55"
+  },
+  {
+   "id": "vfta7eb",
+   "t": "chair",
+   "name": "Chair",
+   "w": 45,
+   "d": 50,
+   "x": 95,
+   "y": 438,
+   "r": 0,
+   "color": "#6f6158"
+  },
+  {
+   "id": "2vdnrdh",
+   "t": "chair",
+   "name": "Chair",
+   "w": 45,
+   "d": 50,
+   "x": 95,
+   "y": 562,
+   "r": 180,
+   "color": "#6f6158"
+  },
+  {
+   "id": "5kk2433",
+   "t": "fridge",
+   "name": "Fridge",
+   "w": 60,
+   "d": 65,
+   "x": 33,
+   "y": 683,
+   "r": 270,
+   "color": "#e8eaec"
+  }
+ ]
+}
