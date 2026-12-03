@@ -11,7 +11,7 @@
    IDEA: the estate agent's floor plan, now with cut-out furniture you can push around
    PICTURE: the studio itself, large, drawn to scale with walls, windows, doors and swing arcs
    COLOUR and TYPE: white paper, graphite ink, the plan's coral pink as accent, window blue; Manrope
-   LAYOUT: catalog left, plan centre, inspector right; stacks below 1000px and 600px */
+   LAYOUT: controls column left (furniture dropdown + fold-up sections), plan right and pinned while scrolling; stacks below 860px with the plan pinned on top */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--panel:light-dark(#f6f5f3,#1d1d21);--ink:light-dark(#1d1b1a,#ecebe8);--mute:light-dark(#6b6662,#a29e99);--line:light-dark(#e4e0db,#34343a);--acc:#e0606e;--win:light-dark(#8db4e8,#4f7cc2);--bad:#d6333f;--warn:#e08a1e;--fixed:light-dark(#e9e6e1,#2b2b30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,12 +26,11 @@ button,select,input{font:inherit;font-size:15px;color:var(--ink)}
 button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
 button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-main{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;gap:14px;padding:0 max(3vw,14px) 28px;align-items:start}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;padding:0 max(3vw,14px) 28px;align-items:start}
+.left{display:grid;gap:14px}.addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 aside{background:var(--panel);border-radius:14px;padding:14px}
-.cat{display:grid;gap:6px}.cat button{text-align:left;display:flex;justify-content:space-between;gap:6px;min-height:38px;font-size:14px}
-.cat small{color:var(--mute);white-space:nowrap}
-.stage{background:var(--panel);border-radius:14px;padding:8px;position:relative}
-#plan{display:block;width:100%;height:auto;max-height:76vh;touch-action:none;user-select:none}
+.stage{background:var(--panel);border-radius:14px;padding:8px;position:sticky;top:10px;z-index:5}
+#plan{display:block;width:100%;height:auto;max-height:calc(100vh - 110px);touch-action:none;user-select:none}
 .hint{font-size:13px;color:var(--mute);padding:4px 8px}
 .grp{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.grp:first-child{border:0;margin:0;padding:0}
 label{display:grid;gap:3px;font-size:13px;color:var(--mute);margin-bottom:8px}
@@ -46,6 +45,8 @@ ul.warn{margin:0;padding-left:18px;font-size:14px}ul.warn li{margin-bottom:4px}.
 .saves button{min-height:34px;padding:2px 10px;font-size:13px}
 textarea{width:100%;min-height:80px;font:12px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 details summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
+details.sec>summary{font-size:15px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;min-height:36px;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:'▾';color:var(--mute);transition:transform .15s}details.sec:not([open])>summary::after{transform:rotate(-90deg)}details.sec[open]>summary{margin-bottom:8px}
 .btnlike{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
 .btnlike:hover{border-color:var(--acc)}label:focus-within .btnlike{outline:3px solid var(--acc)}
 /* svg */
@@ -56,36 +57,37 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
 .fxe{cursor:move}.fxe:hover .fx{stroke:var(--acc)}
 .win{fill:var(--win)}.swing{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 4}.zone{fill:var(--warn);opacity:.1}.hitz{fill:transparent}
 .item{cursor:grab}.item .body{stroke:rgba(0,0,0,.35);stroke-width:1.2}.dark{fill:#000;opacity:.16}.lite{fill:#fff;opacity:.55}
-.item.clash .body{stroke:var(--bad);stroke-width:3}.sel{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}
+.item.clash .body{stroke:var(--bad);stroke-width:3}.item.under>:not(.sel):not(.hdl){fill-opacity:.5;stroke-dasharray:5 4}.sel{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}
 .hdot{fill:#fff;stroke:var(--acc);stroke-width:2.5;pointer-events:none}.hhit{fill:transparent}
 .lbl{font-size:12px;font-weight:600;fill:#1d1b1a;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px;pointer-events:none}
 .dim{fill:var(--mute);font-size:13px;font-weight:600}
-@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stage{grid-column:1/-1;order:-1}}
-@media(max-width:600px){main{grid-template-columns:minmax(0,1fr)}.cat{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{order:-1;top:0;border-radius:0 0 14px 14px;box-shadow:0 6px 14px -10px rgba(0,0,0,.4)}#plan{max-height:46vh}#v3d{height:46vh!important}.stage .hint{display:none}}
 @media(prefers-reduced-motion:no-preference){.item{transition:opacity .15s}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Studio room planner</h1><div class="hint" style="padding:4px 0 0">Your séjour drawn to scale. Drag furniture, click a door or the WC to change it, then check the warnings on the right.</div></div>
+  <div><h1>Studio room planner</h1><div class="hint" style="padding:4px 0 0">Your séjour drawn to scale. Drag furniture, click a door or the WC to change it, then check the warnings on the left.</div></div>
   <div class="stats" id="stats"></div>
   <div class="tools"><button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button><button id="turn">Turn view</button><button id="theme" title="Switch between automatic, light and dark colours">Theme: Auto</button><button id="v3" class="pri">3D view</button></div>
 </header>
 <main>
+  <div class="left">
   <aside>
-    <h2>Add furniture</h2>
-    <div class="cat" id="cat"></div>
+    <h2><label for="cat" style="all:unset">Add furniture</label></h2>
+    <div class="addrow"><select id="cat"></select><button class="pri" id="addb">Add</button></div>
   </aside>
+  <aside id="side"></aside>
+  </div>
   <section class="stage">
     <svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Floor plan of the studio with furniture">
       <defs id="defs"></defs>
       <g id="room"><g id="base"></g><g id="items"></g><g id="labels"></g></g>
     </svg>
-    <div id="v3d" style="display:none;height:min(70vh,640px);border-radius:10px;overflow:hidden;position:relative"><div id="v3msg" class="hint" style="position:absolute;inset:auto 0 0 0">Loading 3D…</div></div>
+    <div id="v3d" style="display:none;height:calc(100vh - 110px);border-radius:10px;overflow:hidden;position:relative"><div id="v3msg" class="hint" style="position:absolute;inset:auto 0 0 0">Loading 3D…</div></div>
     <div class="hint" id="h3d" style="display:none">Drag to look around · scroll or pinch to zoom · right-drag to pan. Walls on your side fade away so you can see in. Switch back to the 2D plan to move things.</div>
     <div class="hint" id="h2d">Click to select · drag to move · <b>R</b> rotate · arrows nudge · <b>D</b> duplicate · <b>Delete</b> remove. Drag the round handles to make something bigger or smaller. Click the closet, WC, small wall or a door to edit it; drag a door to slide it along its wall.</div>
   </section>
-  <aside id="side"></aside>
 </main>
 <script>
 {
@@ -146,7 +148,7 @@ function check(){const F=S.fx,{W,L}=S,dg=doorGeo(F.door,0),wg=doorGeo(F.wcdoor,1
  const its=S.items;its.forEach((it,i)=>{const p=poly(it);
   if(p.some(([x,y])=>x<-.5||y<-.5||x>W+.5||y>L+.5)){out.push([it.id,`${it.name} goes through a wall`]);bad.add(it.id)}
   for(const[n,q,hard]of obs){if((it.t!=='rug'||hard)&&hit(p,q)){out.push([it.id,`${it.name} ${hard?'overlaps':'blocks'} ${n}`]);bad.add(it.id)}}
-  if(it.t!=='rug')for(let j=i+1;j<its.length;j++){const o=its[j];if(o.t!=='rug'&&hit(p,poly(o))){out.push([it.id,`${it.name} overlaps ${o.name}`]);bad.add(it.id);bad.add(o.id)}}});
+  if(it.t!=='rug')for(let j=i+1;j<its.length;j++){const o=its[j];if(o.t!=='rug'&&!it.under&&!o.under&&hit(p,poly(o))){out.push([it.id,`${it.name} overlaps ${o.name}`]);bad.add(it.id);bad.add(o.id)}}});
  return{out,bad}}
 function shape(it){const w=it.w,d=it.d,hw=w/2,hd=d/2,c=esc(it.color),b=`<rect class="body" x="${-hw}" y="${-hd}" width="${w}" height="${d}" rx="4" fill="${c}"/>`;
  const R=(x,y,ww,hh,cl='dark',rx=3)=>`<rect class="${cl}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx}"/>`;
@@ -190,8 +192,9 @@ function render(){const{W,L}=S,F=S.fx,ck=check(),H=S.horiz,rot=H?90:0,dg=doorGeo
  const nm=(k,t)=>selFx===k?`${t} ${F[k].w}×${F[k].h}`:t;
  let it='',lb=lab(F.closet.x+F.closet.w/2,F.closet.y+F.closet.h/2,nm('closet','Closet'))+lab(F.wc.x+F.wc.w/2,F.wc.y+F.wc.h/2,nm('wc','WC'))+lab(dp[0],dp[1],'Entry')+lab(-T-20,L/2,'Windows')
   +lab(W/2,-T-20,`${(W/100).toFixed(2)} m`,'dim')+lab(H?W+T+20:-T-24,H?L*.3:L*.2,`${(L/100).toFixed(2)} m`,'dim');
- const items=[...S.items].sort((a,b)=>(b.t==='rug')-(a.t==='rug'));
- for(const o of items){it+=`<g class="item${ck.bad.has(o.id)?' clash':''}" data-id="${o.id}" transform="translate(${o.x} ${o.y}) rotate(${o.r})">${shape(o)}${o.id===sel?`<rect class="sel" x="${-o.w/2-6}" y="${-o.d/2-6}" width="${o.w+12}" height="${o.d+12}" rx="6"/>`+handles(o.w,o.d,o.r+(H?-90:0)):''}</g>`;
+ /* rugs first, then furniture; pieces that go under others are drawn last, see-through, so they can still be clicked */
+ const layer=o=>o.t==='rug'?0:o.under?2:1,items=[...S.items].sort((a,b)=>layer(a)-layer(b));
+ for(const o of items){it+=`<g class="item${ck.bad.has(o.id)?' clash':''}${o.under?' under':''}" data-id="${o.id}" transform="translate(${o.x} ${o.y}) rotate(${o.r})">${shape(o)}${o.id===sel?`<rect class="sel" x="${-o.w/2-6}" y="${-o.d/2-6}" width="${o.w+12}" height="${o.d+12}" rx="6"/>`+handles(o.w,o.d,o.r+(H?-90:0)):''}</g>`;
   if(o.t!=='rug'||o.id===sel)lb+=lab(o.x,o.y,o.id===sel?`${o.name} ${o.w}×${o.d}`:o.name,'lbl')}
  if(['closet','wc','part'].includes(selFx)){const r=F[selFx];it+=`<g transform="translate(${r.x+r.w/2} ${r.y+r.h/2})">${handles(r.w,r.h,H?-90:0)}</g>`;if(selFx==='part')lb+=lab(r.x+r.w/2+(H?0:30),r.y+r.h/2+(H?0:0),`${r.w}×${r.h}`,'lbl')}
  $('#items').innerHTML=it;$('#labels').innerHTML=lb;
@@ -208,24 +211,26 @@ function fxPanel(){const k=selFx,o=S.fx[k];if(!o)return'';const n=(id,l,v,mn=0,m
   <div class="btns"><button data-a="swing">Swap opening direction</button><button data-a="hinge">Flip hinge side</button></div></div>`}
  return`<div class="grp"><h2>${FXN[k]}</h2><div class="row">${n('x','From window wall cm',o.x)}${n('y','From far end cm',o.y)}${n('w','Size across cm',o.w,5,600)}${n('h','Size along cm',o.h,5,1500)}</div>
  <div class="hint" style="padding:0">Drag it on the plan, or type exact sizes. Arrow keys nudge it.</div></div>`}
+const OPEN=store.get('rp-open')||{room:false,fx:false,lay:false,bk:false};
 function side(ck){const o=byId(sel),saves=store.get('rp-saves')||{};let h='';
  if(o)h+=`<div class="grp"><h2>Selected</h2><label>Name<input id="iname" value="${esc(o.name)}"></label>
  <div class="row"><label>Width cm<input id="iw" type="number" min="10" max="600" value="${o.w}"></label><label>Depth cm<input id="id" type="number" min="10" max="600" value="${o.d}"></label></div>
  <label>Colour<input id="icol" type="color" value="${esc(o.color)}"></label>
+ ${o.t==='rug'?'':`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input id="iunder" type="checkbox" style="width:auto;min-height:auto"${o.under?' checked':''}> Goes under other furniture (fridge under the counter, chair under the table)</label>`}
  <div class="btns"><button data-a="rl">⟲ 45°</button><button data-a="rr">⟳ 90°</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div></div>`;
  else if(selFx)h+=fxPanel();
  h+=`<div class="grp"><h2>Checks</h2>${ck.out.length?`<ul class="warn">${ck.out.map(([id,t])=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<div class="ok">Everything fits. Door swings are clear.</div>'}</div>
- <div class="grp"><h2>Room</h2><div class="row"><label>Width cm<input id="rw" type="number" min="150" max="600" value="${S.W}"></label><label>Length cm<input id="rl" type="number" min="200" max="1500" value="${S.L}"></label></div>
+ <details class="grp sec" data-sec="room"${OPEN.room?' open':''}><summary>Room: size, floor, walls</summary><div class="row"><label>Width cm<input id="rw" type="number" min="150" max="600" value="${S.W}"></label><label>Length cm<input id="rl" type="number" min="200" max="1500" value="${S.L}"></label></div>
  <label>Floor<select id="fl">${[['wood','Wood planks'],['tile','Tiles 60×60'],['conc','Concrete']].map(([v,t])=>`<option value="${v}"${S.floor===v?' selected':''}>${t}</option>`).join('')}</select></label>
  <label>Walls</label><div class="sw">${WALLS.map(c=>`<button data-wall="${c}" style="background:${c}" aria-label="Wall colour ${c}" aria-pressed="${S.wall===c}"></button>`).join('')}</div>
- <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="gr" type="checkbox" style="width:auto;min-height:auto"${S.grid?' checked':''}> 1 m grid</label>
- <div class="btns">${Object.entries(FXN).map(([k,t])=>`<button data-fxsel="${k}"${selFx===k?' class="pri"':''}>${t}</button>`).join('')}<button data-a="fxreset">Reset doors &amp; walls</button></div></div>
- <div class="grp"><h2>Layouts</h2><div class="btns">${Object.keys(PRESETS).map(k=>`<button data-pre="${esc(k)}">${esc(k)}</button>`).join('')}<button data-a="clear">Empty room</button></div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="gr" type="checkbox" style="width:auto;min-height:auto"${S.grid?' checked':''}> 1 m grid</label></details>
+ <details class="grp sec" data-sec="fx"${OPEN.fx?' open':''}><summary>Doors, closet and WC</summary><div class="btns">${Object.entries(FXN).map(([k,t])=>`<button data-fxsel="${k}"${selFx===k?' class="pri"':''}>${t}</button>`).join('')}<button data-a="fxreset">Reset doors &amp; walls</button></div><div class="hint" style="padding:6px 0 0">Or click them on the plan.</div></details>
+ <details class="grp sec" data-sec="lay"${OPEN.lay?' open':''}><summary>Layouts</summary><div class="btns">${Object.keys(PRESETS).map(k=>`<button data-pre="${esc(k)}">${esc(k)}</button>`).join('')}<button data-a="clear">Empty room</button></div>
  <div class="row" style="margin-top:8px;grid-template-columns:1fr auto"><input id="sname" placeholder="Name this layout"><button class="pri" data-a="save">Save</button></div>
  <div class="saves">${Object.keys(saves).map(k=>`<div><span>${esc(k)}</span><button data-load="${esc(k)}">Open</button><button data-rm="${esc(k)}">✕</button></div>`).join('')||'<span class="hint" style="padding:0">No saved layouts yet.</span>'}</div>
- <div class="hint" style="padding:8px 0 0">Everything you change is saved automatically in this browser.</div>
- <details style="margin-top:6px"><summary>Backup &amp; layout code</summary>${framed?'':`<div class="btns" style="margin-bottom:8px"><button data-a="dl">Download backup file</button><label style="margin:0"><span class="btnlike">Open backup file</span><input id="ufile" type="file" accept=".json,application/json" style="display:none"></label></div>`}
- <textarea id="code" placeholder="Or paste layout code here"></textarea><div class="btns"><button data-a="copy">Copy code</button><button data-a="paste">Load pasted</button></div><div id="bkmsg" class="hint" style="padding:4px 0 0"></div></details></div>`;
+ <div class="hint" style="padding:8px 0 0">Everything you change is saved automatically in this browser.</div></details>
+ <details class="grp sec" data-sec="bk"${OPEN.bk?' open':''}><summary>Backup &amp; layout code</summary>${framed?'':`<div class="btns" style="margin-bottom:8px"><button data-a="dl">Download backup file</button><label style="margin:0"><span class="btnlike">Open backup file</span><input id="ufile" type="file" accept=".json,application/json" style="display:none"></label></div>`}
+ <textarea id="code" placeholder="Or paste layout code here"></textarea><div class="btns"><button data-a="copy">Copy code</button><button data-a="paste">Load pasted</button></div><div id="bkmsg" class="hint" style="padding:4px 0 0"></div></details>`;
  $('#side').innerHTML=h}
 function pt(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform($('#room').getScreenCTM().inverse())}
 function wallSnap(o){if(o.r%90)return;const sw=o.r%180!==0,hx=(sw?o.d:o.w)/2,hy=(sw?o.w:o.d)/2,g=10;
@@ -266,8 +271,10 @@ function add(t){snap();const o=mk(t,S.W/2,S.L*.3);S.items.push(o);sel=o.id;selFx
 function rotate(o,d){snap();o.r=((o.r+d)%360+360)%360;wallSnap(o);render()}
 function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}
-$('#cat').innerHTML=CAT.map(([t,n,w,d])=>`<button data-add="${t}">${n}<small>${w}×${d}</small></button>`).join('');
-$('#cat').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add)});
+const CATG=[['Living',['sofa','sbed','arm','ctab','tv','rug']],['Sleeping',['bed1','bed2','ward']],['Kitchen and dining',['kit','fridge','stab','dtab','chair']],['Work and storage',['desk','ochair','shelf','shoe']],['Decor',['plant','lamp']]];
+$('#cat').innerHTML=CATG.map(([g,ts])=>`<optgroup label="${g}">${ts.map(t=>{const[,n,w,d]=CATM[t];return`<option value="${t}">${n} · ${w}×${d} cm</option>`}).join('')}</optgroup>`).join('');
+$('#addb').onclick=()=>add($('#cat').value);
+$('#side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){OPEN[d.dataset.sec]=d.open;store.set('rp-open',OPEN)}},true);
 /* Theme: Auto follows the computer's setting; Light and Dark are remembered. */
 const rootEl=document.documentElement,hostTheme=rootEl.getAttribute('data-theme');let theme=store.get('rp-theme')||'auto';
 function applyTheme(){if(theme==='auto'){hostTheme?rootEl.setAttribute('data-theme',hostTheme):rootEl.removeAttribute('data-theme')}else rootEl.setAttribute('data-theme',theme);
@@ -298,7 +305,7 @@ $('#side').addEventListener('change',e=>{const t=e.target,o=byId(sel),num=(v,a,b
  snap();
  if(t.dataset.k&&selFx){const f=S.fx[selFx],k=t.dataset.k;if(k==='side'){f.side=t.value;f.pos=0}else f[k]=Math.round(+t.value)||0;fitFx(selFx)}
  else if(t.id==='iname'&&o)o.name=t.value.slice(0,40)||o.name;else if(t.id==='iw'&&o)o.w=num(t.value,10,600);else if(t.id==='id'&&o)o.d=num(t.value,10,600);
- else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='rw')resizeRoom(num(t.value,150,600),S.L);else if(t.id==='rl')resizeRoom(S.W,num(t.value,200,1500));
+ else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='iunder'&&o)o.under=t.checked;else if(t.id==='rw')resizeRoom(num(t.value,150,600),S.L);else if(t.id==='rl')resizeRoom(S.W,num(t.value,200,1500));
  else if(t.id==='fl')S.floor=t.value;else if(t.id==='gr')S.grid=t.checked;render()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase(),o=byId(sel);
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
@@ -365,7 +372,7 @@ function build3(){const{W,L}=S,F=S.fx,box=$('#v3d'),H=264;
   case'tv':bx(g,w,50,d,0,0,0,c);bx(g,w*.8,68,4,0,52,-hd+12,0x111111,{roughness:.3});break;
   case'shelf':{bx(g,w,180,d,0,0,0,c);for(let k=0;k<5;k++)bx(g,w-8,26,d-6,0,6+k*35,2,[0x7a4b3a,0x3f5a73,0xc9a24a,0x5c7a5a,0x8a5a7a][k]);break}
   case'ward':bx(g,w,200,d,0,0,0,c);bx(g,2,190,d*.2,0,5,hd,dk);break;
-  case'shoe':bx(g,w,100,d,0,0,0,c);break;case'fridge':bx(g,w,180,d,0,0,0,c,{roughness:.4});bx(g,3,40,3,hw-8,100,hd+1,0x888888);break;
+  case'shoe':bx(g,w,100,d,0,0,0,c);break;case'fridge':{const fh=o.under?82:180;bx(g,w,fh,d,0,0,0,c,{roughness:.4});bx(g,3,Math.min(40,fh-30),3,hw-8,fh-60,hd+1,0x888888);break}
   case'kit':bx(g,w,86,d,0,0,0,c);bx(g,w,4,d+2,0,86,1,0x55585c,{roughness:.5});bx(g,w*.28,2,d-24,-hw+10+w*.14,89,0,0xdfe3e6,{roughness:.2});
    for(const[x,z]of[[hw*.35,-10],[hw*.7,10]])cy(g,9,9,1,x,90,z,0x222222);break;
   case'plant':cy(g,hw*.6,hw*.45,35,0,0,0,0xb5764a);{const m=new THREE.Mesh(new THREE.SphereGeometry(hw,20,16),M(c));m.position.set(0,35+hw*.8,0);m.castShadow=true;g.add(m)}break;
