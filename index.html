@@ -53,15 +53,29 @@ details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::af
 .wall{stroke:none}.floorbase{fill:light-dark(#f3e6d6,#3a3229)}.woodln{stroke:light-dark(#e2cdb3,#4a3f33);stroke-width:1}
 .tileln{stroke:light-dark(#d9d6d0,#444449);stroke-width:1;fill:none}.tilebase{fill:light-dark(#f4f3f0,#2c2c31)}
 .concbase{fill:light-dark(#dedcd8,#38383d)}.gridln{stroke:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.08));stroke-width:1;fill:none}
-.fx{fill:var(--fixed);stroke:var(--mute);stroke-width:1.5}.fxl{fill:var(--mute);font-size:13px;font-weight:600;pointer-events:none}
+.fx{fill:var(--fixed);stroke:var(--mute);stroke-width:1.5}.fxl{fill:var(--mute);font-size:max(13px,calc(var(--u,1)*10px));font-weight:600;pointer-events:none}
 .fxe{cursor:move}.fxe:hover .fx{stroke:var(--acc)}
 .win{fill:var(--win)}.swing{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 4}.zone{fill:var(--warn);opacity:.1}.hitz{fill:transparent}
 .item{cursor:grab}.item .body{stroke:rgba(0,0,0,.35);stroke-width:1.2}.dark{fill:#000;opacity:.16}.lite{fill:#fff;opacity:.55}
 .item.clash .body{stroke:var(--bad);stroke-width:3}.item.under>:not(.sel):not(.hdl){fill-opacity:.5;stroke-dasharray:5 4}.sel{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}
 .hdot{fill:#fff;stroke:var(--acc);stroke-width:2.5;pointer-events:none}.hhit{fill:transparent}
-.lbl{font-size:12px;font-weight:600;fill:#1d1b1a;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px;pointer-events:none}
-.dim{fill:var(--mute);font-size:13px;font-weight:600}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{order:-1;top:0;border-radius:0 0 14px 14px;box-shadow:0 6px 14px -10px rgba(0,0,0,.4)}#plan{max-height:46vh}#v3d{height:46vh!important}.stage .hint{display:none}}
+.lbl{font-size:max(12px,calc(var(--u,1)*10px));font-weight:600;fill:#1d1b1a;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px;pointer-events:none}
+.dim{fill:var(--mute);font-size:max(13px,calc(var(--u,1)*10px));font-weight:600}
+.zoom{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoom button{width:38px;min-height:38px;padding:0;font-size:18px;font-weight:700;background:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+button{touch-action:manipulation}
+#mbar{display:none}
+@media(max-width:860px){
+ header{padding:10px 12px 8px;gap:6px}header .hint{display:none}h1{font-size:21px}
+ .stats{font-size:13px;gap:0 12px}.stats b{font-size:15px}
+ .tools{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.tools button{min-height:36px;padding:4px 11px;font-size:14px;white-space:nowrap;flex:none}#v3{order:-1}
+ main{grid-template-columns:minmax(0,1fr);padding:0 10px 28px}
+ .stage{order:-1;top:0;margin:0 -10px;padding:6px;border-radius:0 0 14px 14px;box-shadow:0 6px 14px -10px rgba(0,0,0,.4)}
+ #plan{height:48vh;max-height:none}#v3d{height:48vh!important}.stage .hint{display:none}
+ .zoom{top:12px;right:12px}
+ #mbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:44px;padding:6px 2px 2px}
+ #mbar button{min-height:38px;padding:4px 10px;font-size:14px}#mbar .mh{font-size:13px;color:var(--mute);flex:1}
+ #mbar .mn{font-size:14px;font-weight:600;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 @media(prefers-reduced-motion:no-preference){.item{transition:opacity .15s}}
 </style>
 </head>
@@ -84,9 +98,11 @@ details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::af
       <defs id="defs"></defs>
       <g id="room"><g id="base"></g><g id="items"></g><g id="labels"></g></g>
     </svg>
+    <div class="zoom" id="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Reset zoom" title="Reset zoom" style="font-size:15px">⤢</button></div>
+    <div id="mbar"></div>
     <div id="v3d" style="display:none;height:calc(100vh - 110px);border-radius:10px;overflow:hidden;position:relative"><div id="v3msg" class="hint" style="position:absolute;inset:auto 0 0 0">Loading 3D…</div></div>
     <div class="hint" id="h3d" style="display:none">Drag to look around · scroll or pinch to zoom · right-drag to pan. Walls on your side fade away so you can see in. Switch back to the 2D plan to move things.</div>
-    <div class="hint" id="h2d">Click to select · drag to move · <b>R</b> rotate · arrows nudge · <b>D</b> duplicate · <b>Delete</b> remove. Drag the round handles to make something bigger or smaller. Click the closet, WC, small wall or a door to edit it; drag a door to slide it along its wall.</div>
+    <div class="hint" id="h2d">Click to select · drag to move · <b>R</b> rotate · arrows nudge · <b>D</b> duplicate · <b>Delete</b> remove. Drag the round handles to make something bigger or smaller. Click the closet, WC, small wall or a door to edit it; drag a door to slide it along its wall. Zoom with + / − (or Ctrl+scroll, or pinch); when zoomed in, drag the empty floor to move around.</div>
   </section>
 </main>
 <script>
@@ -170,7 +186,7 @@ function defs(){return`<pattern id="wood" width="18" height="120" patternUnits="
 <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path class="gridln" d="M100 0V100H0"/></pattern>`}
 function cur(a){a=((a%180)+180)%180;return a<22.5||a>=157.5?'ew-resize':a<67.5?'nwse-resize':a<112.5?'ns-resize':'nesw-resize'}
 function handles(w,h,rot){let s='';for(const sx of[-1,0,1])for(const sy of[-1,0,1]){if(!sx&&!sy)continue;const x=sx*w/2,y=sy*h/2;
- s+=`<g class="hdl" data-sx="${sx}" data-sy="${sy}" style="cursor:${cur(Math.atan2(sy,sx)*180/Math.PI+rot)}"><circle class="hhit" cx="${x}" cy="${y}" r="14"/><circle class="hdot" cx="${x}" cy="${y}" r="6"/></g>`}return s}
+ s+=`<g class="hdl" data-sx="${sx}" data-sy="${sy}" style="cursor:${cur(Math.atan2(sy,sx)*180/Math.PI+rot)}"><circle class="hhit" cx="${x}" cy="${y}" r="${Math.max(14,22*U)}"/><circle class="hdot" cx="${x}" cy="${y}" r="${Math.max(6,7*U)}"/></g>`}return s}
 const selBox=(x,y,w,h)=>`<rect class="sel" x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="6"/>`;
 function doorSvg(k,g,isWC){const{wl,p0,p1,h,cl,tip,w}=g,[zx,zy,zw,zh]=g.zone;let gap;
  if(isWC)gap=wl.v?`<rect x="${wl.c-4}" y="${p0}" width="8" height="${w}" fill="url(#${S.floor})"/>`:`<rect x="${p0}" y="${wl.c-4}" width="${w}" height="8" fill="url(#${S.floor})"/>`;
@@ -178,9 +194,16 @@ function doorSvg(k,g,isWC){const{wl,p0,p1,h,cl,tip,w}=g,[zx,zy,zw,zh]=g.zone;let
  return`<g class="fxe" data-fx="${k}">${gap}<rect class="${g.room?'zone':'hitz'}" x="${zx}" y="${zy}" width="${zw}" height="${zh}"/>
  <line x1="${h[0]}" y1="${h[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="var(--ink)" stroke-width="3"/><path class="swing" d="M${tip[0]} ${tip[1]}A${w} ${w} 0 0 ${g.sweep} ${cl[0]} ${cl[1]}"/>
  ${selFx===k?selBox(zx,zy,zw,zh):''}</g>`}
+/* Zoom and pan: VZ is the zoom (1 = whole room, null = automatic), VC the centre of the view in plan coordinates, U the plan units per screen pixel. */
+let VZ=null,VC=null,U=1,BASE=[0,0,1,1];const mob=matchMedia('(max-width:860px)');
+function applyView(){const el=$('#plan'),cw=el.clientWidth||1,ch=el.clientHeight||1;let[x,y,w,h]=BASE;
+ if(mob.matches&&ch>20){const a=cw/ch;if(w/h<a){const n=h*a;x-=(n-w)/2;w=n}else{const n=w/a;y-=(n-h)/2;h=n}}
+ /* on a phone the long room starts zoomed so its width fills the plan; slide along it with a finger */
+ if(VZ==null)VZ=mob.matches?Math.max(1,h/BASE[3],w/BASE[2]):1;
+ const vw=w/VZ,vh=h/VZ;if(!VC)VC=[x+w/2,y+h/2];VC[0]=clamp(VC[0],x+vw/2,x+w-vw/2);VC[1]=clamp(VC[1],y+vh/2,y+h-vh/2);
+ el.setAttribute('viewBox',[VC[0]-vw/2,VC[1]-vh/2,vw,vh].join(' '));U=Math.max(vw/cw,vh/ch);el.style.setProperty('--u',U)}
 function render(){const{W,L}=S,F=S.fx,ck=check(),H=S.horiz,rot=H?90:0,dg=doorGeo(F.door,0),wg=doorGeo(F.wcdoor,1);
- const vb=H?[-PAD,-W-PAD,L+2*PAD,W+2*PAD]:[-PAD,-PAD,W+2*PAD,L+2*PAD];
- $('#plan').setAttribute('viewBox',vb.join(' '));$('#room').setAttribute('transform',H?'rotate(-90)':'');$('#defs').innerHTML=defs();
+ BASE=H?[-PAD,-W-PAD,L+2*PAD,W+2*PAD]:[-PAD,-PAD,W+2*PAD,L+2*PAD];applyView();$('#room').setAttribute('transform',H?'rotate(-90)':'');$('#defs').innerHTML=defs();
  const lab=(x,y,t,cl='fxl')=>`<text class="${cl}" text-anchor="middle" dominant-baseline="middle" transform="translate(${x} ${y}) rotate(${rot})">${esc(t)}</text>`;
  let s=`<rect class="wall" x="${-T}" y="${-T}" width="${W+2*T}" height="${L+2*T}" fill="${esc(S.wall)}" stroke="var(--mute)" stroke-width="1.5"/>
  <rect x="0" y="0" width="${W}" height="${L}" fill="url(#${S.floor})" stroke="var(--mute)"/>${S.grid?`<rect x="0" y="0" width="${W}" height="${L}" fill="url(#grid)" pointer-events="none"/>`:''}`;
@@ -200,7 +223,7 @@ function render(){const{W,L}=S,F=S.fx,ck=check(),H=S.horiz,rot=H?90:0,dg=doorGeo
  $('#items').innerHTML=it;$('#labels').innerHTML=lb;
  const area=W*L/1e4,foot=S.items.filter(o=>o.t!=='rug').reduce((a,o)=>a+o.w*o.d,0)/1e4,fixedA=(F.closet.w*F.closet.h+F.wc.w*F.wc.h)/1e4,free=Math.max(0,1-(foot+fixedA)/area);
  $('#stats').innerHTML=`<span><b>${area.toFixed(1)}</b> m² total</span><span><b>${foot.toFixed(1)}</b> m² furniture</span><span><b>${Math.round(free*100)}%</b> floor free</span><span class="${ck.out.length?'bad':''}"><b>${ck.out.length}</b> ${ck.out.length===1?'problem':'problems'}</span>`;
- side(ck);store.set('rp-cur',S);if(mode3&&R3)build3()}
+ side(ck);mbar();store.set('rp-cur',S);if(mode3&&R3)build3()}
 function hingeNear(k){const g=doorGeo(S.fx[k],k==='wcdoor'),F=S.fx,d=doorGeo(F.door,0);
  const ref=k==='wcdoor'?[(d.h[0]+d.cl[0])/2,(d.h[1]+d.cl[1])/2]:[F.wc.x+F.wc.w/2,F.wc.y+F.wc.h/2],dist=p=>Math.hypot(p[0]-ref[0],p[1]-ref[1]);return dist(g.h)<dist(g.cl)}
 function fxPanel(){const k=selFx,o=S.fx[k];if(!o)return'';const n=(id,l,v,mn=0,mx=1500)=>`<label>${l}<input data-k="${id}" type="number" min="${mn}" max="${mx}" step="5" value="${v}"></label>`;
@@ -211,6 +234,9 @@ function fxPanel(){const k=selFx,o=S.fx[k];if(!o)return'';const n=(id,l,v,mn=0,m
   <div class="btns"><button data-a="swing">Swap opening direction</button><button data-a="hinge">Flip hinge side</button></div></div>`}
  return`<div class="grp"><h2>${FXN[k]}</h2><div class="row">${n('x','From window wall cm',o.x)}${n('y','From far end cm',o.y)}${n('w','Size across cm',o.w,5,600)}${n('h','Size along cm',o.h,5,1500)}</div>
  <div class="hint" style="padding:0">Drag it on the plan, or type exact sizes. Arrow keys nudge it.</div></div>`}
+function mbar(){const o=byId(sel);$('#mbar').innerHTML=o?`<span class="mn">${esc(o.name)} · ${o.w}×${o.d} cm</span><button data-m="rl">⟲ 45°</button><button data-m="rr">⟳ 90°</button><button data-m="dup">Copy</button><button data-m="del">Delete</button><button data-m="done" class="pri">Done</button>`
+ :selFx?`<span class="mh">${FXN[selFx]}: drag it, or change it in the panel below.</span><button data-m="done" class="pri">Done</button>`
+ :'<span class="mh">Tap furniture to move or edit it · pinch to zoom · drag the empty floor to slide along the room.</span>'}
 const OPEN=store.get('rp-open')||{room:false,fx:false,lay:false,bk:false};
 function side(ck){const o=byId(sel),saves=store.get('rp-saves')||{};let h='';
  if(o)h+=`<div class="grp"><h2>Selected</h2><label>Name<input id="iname" value="${esc(o.name)}"></label>
@@ -246,16 +272,26 @@ function resizeRoom(W2,L2){const a=W2/S.W,b=L2/S.L,F=S.fx,R=Math.round,along=s=>
  F.wins=F.wins.map(([p,q])=>[R(p*b),R(q*b)]);
  for(const o of S.items){o.x=R(o.x*a*2)/2;o.y=R(o.y*b*2)/2}
  S.W=W2;S.L=L2;for(const k of['closet','wc','part','door','wcdoor'])fitFx(k)}
-const svg=$('#plan');
-svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.item'),f=e.target.closest('.fxe'),hd=e.target.closest('.hdl'),p=pt(e);
+const svg=$('#plan'),PTR=new Map();let pinch=null;
+const vpt=(x,y)=>new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+function zoomAt(sx,sy,z){const w=vpt(sx,sy);VZ=clamp(z,1,8);applyView();const p=vpt(sx,sy);VC[0]+=w.x-p.x;VC[1]+=w.y-p.y;render()}
+const two=()=>{const[a,b]=[...PTR.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+svg.addEventListener('pointerdown',e=>{PTR.set(e.pointerId,[e.clientX,e.clientY]);
+ if(PTR.size>=2){/* a second finger: pinch to zoom, and undo whatever the first finger had started moving */
+  if(drag&&drag.before)S=JSON.parse(drag.before);drag=null;const t=two();pinch={d0:t.d,z0:VZ,w:vpt(...t.m)};try{svg.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();render();return}
+ const g=e.target.closest('.item'),f=e.target.closest('.fxe'),hd=e.target.closest('.hdl'),p=pt(e);
  if(hd){const sx=+hd.dataset.sx,sy=+hd.dataset.sy,before=JSON.stringify(S);
   if(sel){const o=byId(sel);drag={rs:1,sx,sy,o0:{x:o.x,y:o.y,w:o.w,d:o.d},before}}else if(selFx){drag={rsf:selFx,sx,sy,o0:{...S.fx[selFx]},before}}else return;
   svg.setPointerCapture(e.pointerId);e.preventDefault();return}
  if(g){const o=byId(g.dataset.id);sel=o.id;selFx=null;drag={dx:p.x-o.x,dy:p.y-o.y,before:JSON.stringify(S)}}
  else if(f){selFx=f.dataset.fx;sel=null;const o=S.fx[selFx];drag={fx:selFx,dx:p.x-(o.x??0),dy:p.y-(o.y??0),before:JSON.stringify(S)}}
- else{if(sel||selFx){sel=selFx=null;render()}return}
+ else{if(sel||selFx){sel=selFx=null;render()}if(VZ>1.01){drag={pan:vpt(e.clientX,e.clientY)};svg.setPointerCapture(e.pointerId);e.preventDefault()}return}
  svg.setPointerCapture(e.pointerId);e.preventDefault();render()});
-svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);
+svg.addEventListener('pointermove',e=>{if(PTR.has(e.pointerId))PTR.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch){if(PTR.size<2)return;const t=two();VZ=clamp(pinch.z0*t.d/pinch.d0,1,8);applyView();const p=vpt(...t.m);VC[0]+=pinch.w.x-p.x;VC[1]+=pinch.w.y-p.y;render();return}
+ if(!drag)return;
+ if(drag.pan){const p=vpt(e.clientX,e.clientY);VC[0]+=drag.pan.x-p.x;VC[1]+=drag.pan.y-p.y;applyView();return}
+ const p=pt(e);
  if(drag.rs){const o=byId(sel),{x,y,w,d}=drag.o0,{sx,sy}=drag,a=o.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),vx=p.x-x,vy=p.y-y,lx=vx*c+vy*s,ly=-vx*s+vy*c;
   let nw=w,nd=d;if(sx)nw=clamp(r5(sx*lx+w/2),10,600);if(sy)nd=clamp(r5(sy*ly+d/2),10,600);
   if(o.t==='plant'||o.t==='lamp'){nw=nd=sx&&sy?Math.max(nw,nd):sx?nw:nd}
@@ -266,8 +302,15 @@ svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);
   if(k==='wc')fitFx('wcdoor');render();return}
  if(drag.fx){const k=drag.fx,o=S.fx[k];if(o.side){const wl=wallOf(o,k==='wcdoor');o.pos=r5((wl.v?p.y:p.x)-wl.a0-o.w/2)}else{o.x=r5(p.x-drag.dx);o.y=r5(p.y-drag.dy)}fitFx(k);render();return}
  const o=byId(sel);o.x=r5(p.x-drag.dx);o.y=r5(p.y-drag.dy);wallSnap(o);render()});
-svg.addEventListener('pointerup',()=>{if(drag&&drag.before!==JSON.stringify(S)){hist.push(drag.before);fut=[]}drag=null});
-function add(t){snap();const o=mk(t,S.W/2,S.L*.3);S.items.push(o);sel=o.id;selFx=null;render()}
+const up=e=>{PTR.delete(e.pointerId);if(pinch){if(!PTR.size)pinch=null;return}if(drag&&drag.before&&drag.before!==JSON.stringify(S)){hist.push(drag.before);fut=[]}drag=null};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomAt(e.clientX,e.clientY,VZ*Math.exp(-e.deltaY*.01))},{passive:false});
+$('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=svg.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ if(b.dataset.z==='fit'){VZ=null;VC=null;render()}else zoomAt(cx,cy,VZ*(b.dataset.z==='in'?1.5:1/1.5))});
+$('#mbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
+ if(m==='done'){sel=selFx=null;render()}else $(`#side [data-a="${m}"]`)?.click()});
+let lastBox='';new ResizeObserver(()=>{const k=svg.clientWidth+'x'+svg.clientHeight;if(k!==lastBox){lastBox=k;if(!mode3)render()}}).observe(svg);
+function add(t){snap();const o=mk(t,S.W/2,S.L*.3);S.items.push(o);sel=o.id;selFx=null;VC=S.horiz?[o.y,-o.x]:[o.x,o.y];render();if(mob.matches)scrollTo({top:0,behavior:'smooth'})}
 function rotate(o,d){snap();o.r=((o.r+d)%360+360)%360;wallSnap(o);render()}
 function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}
@@ -281,7 +324,7 @@ function applyTheme(){if(theme==='auto'){hostTheme?rootEl.setAttribute('data-the
  $('#theme').textContent=`Theme: ${theme[0].toUpperCase()+theme.slice(1)}`}
 $('#theme').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('rp-theme',theme);applyTheme();if(mode3&&R3)build3()};
 applyTheme();
-$('#undo').onclick=undo;$('#redo').onclick=redo;$('#turn').onclick=()=>{S.horiz=!S.horiz;render()};
+$('#undo').onclick=undo;$('#redo').onclick=redo;$('#turn').onclick=()=>{S.horiz=!S.horiz;VZ=VC=null;render()};
 $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=byId(sel),a=b.dataset.a,saves=store.get('rp-saves')||{},f=selFx&&S.fx[selFx];
  if(a==='rl'&&o)rotate(o,-45);else if(a==='rr'&&o)rotate(o,90);
  else if(a==='dup'&&o){snap();const n={...o,id:mk(o.t,0,0).id,x:o.x+20,y:o.y+20};S.items.push(n);sel=n.id;render()}
@@ -321,7 +364,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,sele
 let mode3=false,R3=null;
 const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 async function three(){if(!window.THREE)await ld('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.OrbitControls)await ld('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')}
-$('#v3').onclick=async()=>{mode3=!mode3;$('#v3').textContent=mode3?'2D plan':'3D view';$('#plan').style.display=mode3?'none':'';
+$('#v3').onclick=async()=>{mode3=!mode3;$('#v3').textContent=mode3?'2D plan':'3D view';$('#plan').style.display=$('#zoom').style.display=$('#mbar').style.visibility=mode3?'none':'';
  for(const[i,on]of[['#v3d',mode3],['#h3d',mode3],['#h2d',!mode3]])$(i).style.display=on?'':'none';
  if(!mode3){render();return}try{await three();build3()}catch(err){$('#v3msg').textContent='The 3D view could not load. It needs an internet connection.'}};
 function tex(k){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
