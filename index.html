@@ -76,6 +76,14 @@ details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::af
   <aside>
     <h2><label for="cat" style="all:unset">Add furniture</label></h2>
     <div class="addrow"><select id="cat"></select><button class="pri" id="addb">Add</button></div>
+    <details class="sec" id="custbox" style="margin-top:12px"><summary>Custom item from a shop</summary>
+    <label>Name<input id="cname" placeholder="e.g. IKEA Kivik sofa" maxlength="40"></label>
+    <div class="row"><label>Width cm<input id="cw" type="number" min="10" max="600" value="100"></label><label>Depth cm<input id="cd" type="number" min="10" max="600" value="60"></label></div>
+    <div class="row"><label>Height cm<input id="ch" type="number" min="1" max="264" value="75"></label><label>Shape<select id="cshape"><option value="rect">Rectangle</option><option value="round">Round / oval</option></select></label></div>
+    <label>Colour<input id="ccol" type="color" value="#b8a48c"></label>
+    <label>Shop link (optional)<input id="clink" type="url" placeholder="https://…"></label>
+    <button class="pri" id="cadd" style="width:100%">Add custom item</button>
+    <div class="hint" style="padding:6px 0 0">Copy the sizes from the product page. You can add a pattern or a photo once it's on the plan.</div></details>
   </aside>
   <aside id="side"></aside>
   </div>
@@ -163,8 +171,21 @@ function shape(it){const w=it.w,d=it.d,hw=w/2,hd=d/2,c=esc(it.color),b=`<rect cl
  case'tv':return b+R(-hw*.8,-hd+4,w*.8*2,5,'lite',2)
  case'shelf':case'ward':case'shoe':{let s=b;for(let k=1;k<4;k++)s+=`<line x1="${-hw+k*w/4}" y1="${-hd+3}" x2="${-hw+k*w/4}" y2="${hd-3}" stroke="rgba(0,0,0,.25)"/>`;return s}
  case'rug':return`<rect class="body" x="${-hw}" y="${-hd}" width="${w}" height="${d}" rx="2" fill="${c}" opacity=".8"/><rect x="${-hw+10}" y="${-hd+10}" width="${w-20}" height="${d-20}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="6 5"/>`
+ case'cust':return it.shape==='round'?`<ellipse class="body" rx="${hw}" ry="${hd}" fill="${c}"/>`:b
  default:return b}}
-function defs(){return`<pattern id="wood" width="18" height="120" patternUnits="userSpaceOnUse"><rect class="floorbase" width="18" height="120"/><line class="woodln" x1="18" y1="0" x2="18" y2="120"/><line class="woodln" x1="0" y1="70" x2="18" y2="70"/></pattern>
+/* Patterns sit on top of the item's own drawing; a photo fills the whole outline. */
+const PATS=[['','Plain colour'],['stripes','Stripes'],['checks','Checks'],['dots','Dots'],['wood','Wood grain'],['herring','Herringbone'],['photo','Photo (upload a picture)']];
+const isRound=it=>it.t==='plant'||it.t==='lamp'||(it.t==='stab'&&it.w===it.d)||(it.t==='cust'&&it.shape==='round');
+function patSvg(it){if(!it.pat||(it.pat==='photo'&&!it.img)||!PATS.some(p=>p[0]===it.pat))return'';const hw=it.w/2,hd=it.d/2,ph=it.pat==='photo',id=ph?'ph-'+it.id:'pt-'+it.pat;
+ const df=ph?`<defs><pattern id="${id}" patternUnits="userSpaceOnUse" x="${-hw}" y="${-hd}" width="${it.w}" height="${it.d}"><image href="${esc(it.img)}" width="${it.w}" height="${it.d}" preserveAspectRatio="xMidYMid slice"/></pattern></defs>`:'';
+ const f=`fill="url(#${id})" pointer-events="none"${ph?' opacity=".92"':''}`;
+ return df+(isRound(it)?`<ellipse rx="${hw}" ry="${hd}" ${f}/>`:`<rect x="${-hw}" y="${-hd}" width="${it.w}" height="${it.d}" rx="4" ${f}/>`)}
+function defs(){return`<pattern id="pt-stripes" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="7" height="14" fill="rgba(0,0,0,.22)"/></pattern>
+<pattern id="pt-checks" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="rgba(0,0,0,.2)"/><rect x="12" y="12" width="12" height="12" fill="rgba(0,0,0,.2)"/></pattern>
+<pattern id="pt-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3" fill="rgba(255,255,255,.75)"/></pattern>
+<pattern id="pt-wood" width="60" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H60M0 9C20 7 40 11 60 9" stroke="rgba(70,40,15,.32)" fill="none" stroke-width="1.5"/></pattern>
+<pattern id="pt-herring" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 10L10 0L20 10M0 20L10 10L20 20" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="2"/></pattern>
+<pattern id="wood" width="18" height="120" patternUnits="userSpaceOnUse"><rect class="floorbase" width="18" height="120"/><line class="woodln" x1="18" y1="0" x2="18" y2="120"/><line class="woodln" x1="0" y1="70" x2="18" y2="70"/></pattern>
 <pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><rect class="tilebase" width="60" height="60"/><rect class="tileln" width="60" height="60"/></pattern>
 <pattern id="conc" width="40" height="40" patternUnits="userSpaceOnUse"><rect class="concbase" width="40" height="40"/></pattern>
 <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path class="gridln" d="M100 0V100H0"/></pattern>`}
@@ -194,7 +215,7 @@ function render(){const{W,L}=S,F=S.fx,ck=check(),H=S.horiz,rot=H?90:0,dg=doorGeo
   +lab(W/2,-T-20,`${(W/100).toFixed(2)} m`,'dim')+lab(H?W+T+20:-T-24,H?L*.3:L*.2,`${(L/100).toFixed(2)} m`,'dim');
  /* rugs first, then furniture; pieces that go under others are drawn last, see-through, so they can still be clicked */
  const layer=o=>o.t==='rug'?0:o.under?2:1,items=[...S.items].sort((a,b)=>layer(a)-layer(b));
- for(const o of items){it+=`<g class="item${ck.bad.has(o.id)?' clash':''}${o.under?' under':''}" data-id="${o.id}" transform="translate(${o.x} ${o.y}) rotate(${o.r})">${shape(o)}${o.id===sel?`<rect class="sel" x="${-o.w/2-6}" y="${-o.d/2-6}" width="${o.w+12}" height="${o.d+12}" rx="6"/>`+handles(o.w,o.d,o.r+(H?-90:0)):''}</g>`;
+ for(const o of items){it+=`<g class="item${ck.bad.has(o.id)?' clash':''}${o.under?' under':''}" data-id="${o.id}" transform="translate(${o.x} ${o.y}) rotate(${o.r})">${shape(o)}${patSvg(o)}${o.id===sel?`<rect class="sel" x="${-o.w/2-6}" y="${-o.d/2-6}" width="${o.w+12}" height="${o.d+12}" rx="6"/>`+handles(o.w,o.d,o.r+(H?-90:0)):''}</g>`;
   if(o.t!=='rug'||o.id===sel)lb+=lab(o.x,o.y,o.id===sel?`${o.name} ${o.w}×${o.d}`:o.name,'lbl')}
  if(['closet','wc','part'].includes(selFx)){const r=F[selFx];it+=`<g transform="translate(${r.x+r.w/2} ${r.y+r.h/2})">${handles(r.w,r.h,H?-90:0)}</g>`;if(selFx==='part')lb+=lab(r.x+r.w/2+(H?0:30),r.y+r.h/2+(H?0:0),`${r.w}×${r.h}`,'lbl')}
  $('#items').innerHTML=it;$('#labels').innerHTML=lb;
@@ -216,6 +237,10 @@ function side(ck){const o=byId(sel),saves=store.get('rp-saves')||{};let h='';
  if(o)h+=`<div class="grp"><h2>Selected</h2><label>Name<input id="iname" value="${esc(o.name)}"></label>
  <div class="row"><label>Width cm<input id="iw" type="number" min="10" max="600" value="${o.w}"></label><label>Depth cm<input id="id" type="number" min="10" max="600" value="${o.d}"></label></div>
  <label>Colour<input id="icol" type="color" value="${esc(o.color)}"></label>
+ ${o.t==='cust'?`<div class="row"><label>Height cm<input id="ih" type="number" min="1" max="264" value="${o.h||75}"></label><label>Shape<select id="ishape"><option value="rect">Rectangle</option><option value="round"${o.shape==='round'?' selected':''}>Round / oval</option></select></label></div>
+ <label>Shop link<input id="ilink" type="url" value="${esc(o.link||'')}" placeholder="https://…"></label>${/^https?:\/\//i.test(o.link||'')?`<a href="${esc(o.link)}" target="_blank" rel="noopener" style="display:inline-block;font-size:14px;color:var(--acc);margin:-2px 0 8px">Open shop page ↗</a>`:''}`:''}
+ <label>Pattern<select id="ipat">${PATS.map(([v,t])=>`<option value="${v}"${(o.pat||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>
+ ${o.pat==='photo'?`<div class="btns" style="margin-bottom:8px;align-items:center"><label style="margin:0"><span class="btnlike">${o.img?'Change photo':'Choose photo'}</span><input id="iphoto" type="file" accept="image/*" style="display:none"></label>${o.img?`<img src="${esc(o.img)}" alt="Chosen photo" style="width:40px;height:40px;object-fit:cover;border-radius:6px">`:'<span class="hint" style="padding:0">Pick a picture of the fabric or the product.</span>'}</div>`:''}
  ${o.t==='rug'?'':`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input id="iunder" type="checkbox" style="width:auto;min-height:auto"${o.under?' checked':''}> Goes under other furniture (fridge under the counter, chair under the table)</label>`}
  <div class="btns"><button data-a="rl">⟲ 45°</button><button data-a="rr">⟳ 90°</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div></div>`;
  else if(selFx)h+=fxPanel();
@@ -274,6 +299,11 @@ function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(
 const CATG=[['Living',['sofa','sbed','arm','ctab','tv','rug']],['Sleeping',['bed1','bed2','ward']],['Kitchen and dining',['kit','fridge','stab','dtab','chair']],['Work and storage',['desk','ochair','shelf','shoe']],['Decor',['plant','lamp']]];
 $('#cat').innerHTML=CATG.map(([g,ts])=>`<optgroup label="${g}">${ts.map(t=>{const[,n,w,d]=CATM[t];return`<option value="${t}">${n} · ${w}×${d} cm</option>`}).join('')}</optgroup>`).join('');
 $('#addb').onclick=()=>add($('#cat').value);
+/* A custom item: any size and height, a rectangle or round, with an optional link back to the shop. */
+$('#cadd').onclick=()=>{const n=(id,a,b,dv)=>{const v=Math.round(+$(id).value);return v?Math.min(b,Math.max(a,v)):dv};snap();
+ const o={id:Math.random().toString(36).slice(2,9),t:'cust',name:$('#cname').value.trim().slice(0,40)||'Custom item',w:n('#cw',10,600,100),d:n('#cd',10,600,60),h:n('#ch',1,264,75),
+  shape:$('#cshape').value==='round'?'round':'rect',color:$('#ccol').value,link:$('#clink').value.trim().slice(0,500),x:S.W/2,y:S.L*.3,r:0};
+ S.items.push(o);sel=o.id;selFx=null;$('#cname').value='';$('#clink').value='';render()};
 $('#side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){OPEN[d.dataset.sec]=d.open;store.set('rp-open',OPEN)}},true);
 /* Theme: Auto follows the computer's setting; Light and Dark are remembered. */
 const rootEl=document.documentElement,hostTheme=rootEl.getAttribute('data-theme');let theme=store.get('rp-theme')||'auto';
@@ -284,7 +314,7 @@ applyTheme();
 $('#undo').onclick=undo;$('#redo').onclick=redo;$('#turn').onclick=()=>{S.horiz=!S.horiz;render()};
 $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=byId(sel),a=b.dataset.a,saves=store.get('rp-saves')||{},f=selFx&&S.fx[selFx];
  if(a==='rl'&&o)rotate(o,-45);else if(a==='rr'&&o)rotate(o,90);
- else if(a==='dup'&&o){snap();const n={...o,id:mk(o.t,0,0).id,x:o.x+20,y:o.y+20};S.items.push(n);sel=n.id;render()}
+ else if(a==='dup'&&o){snap();const n={...o,id:Math.random().toString(36).slice(2,9),x:o.x+20,y:o.y+20};S.items.push(n);sel=n.id;render()}
  else if(a==='del'&&o){snap();S.items=S.items.filter(i=>i!==o);sel=null;render()}
  else if(a==='swing'&&f){snap();f.swing=f.swing==='in'?'out':'in';render()}
  else if(a==='hinge'&&f){snap();f.hinge=f.hinge==='a'?'b':'a';render()}
@@ -303,11 +333,17 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#side').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sname'){e.preventDefault();$('#side [data-a="save"]').click()}});
 $('#side').addEventListener('change',e=>{const t=e.target,o=byId(sel),num=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));
  if(t.id==='ufile'){const f=t.files&&t.files[0];if(!f)return;f.text().then(x=>{try{const v=JSON.parse(x);if(!v||!Array.isArray(v.items))throw 0;snap();S=norm(v);sel=selFx=null;render();$('#side details').open=true;$('#bkmsg').textContent=`Opened ${f.name}.`}catch(err){$('#bkmsg').textContent='That file is not a planner backup.'}});return}
+ if(t.id==='iphoto'&&o){const f=t.files&&t.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  /* shrink the picture so it fits in the browser's storage and in the layout code */
+  im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,320/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);snap();o.img=c.toDataURL('image/jpeg',.8);o.pat='photo';render()};
+  im.onerror=()=>URL.revokeObjectURL(u);im.src=u;return}
  if(t.id==='sname'||t.id==='code')return; /* typing a name or code must not redraw the panel (it would empty the box before Save reads it) */
  snap();
  if(t.dataset.k&&selFx){const f=S.fx[selFx],k=t.dataset.k;if(k==='side'){f.side=t.value;f.pos=0}else f[k]=Math.round(+t.value)||0;fitFx(selFx)}
  else if(t.id==='iname'&&o)o.name=t.value.slice(0,40)||o.name;else if(t.id==='iw'&&o)o.w=num(t.value,10,600);else if(t.id==='id'&&o)o.d=num(t.value,10,600);
- else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='iunder'&&o)o.under=t.checked;else if(t.id==='rw')resizeRoom(num(t.value,150,600),S.L);else if(t.id==='rl')resizeRoom(S.W,num(t.value,200,1500));
+ else if(t.id==='icol'&&o)o.color=t.value;else if(t.id==='iunder'&&o)o.under=t.checked;
+ else if(t.id==='ipat'&&o)o.pat=t.value;else if(t.id==='ih'&&o)o.h=num(t.value,1,264);else if(t.id==='ishape'&&o)o.shape=t.value==='round'?'round':'rect';else if(t.id==='ilink'&&o)o.link=t.value.trim().slice(0,500);else if(t.id==='rw')resizeRoom(num(t.value,150,600),S.L);else if(t.id==='rl')resizeRoom(S.W,num(t.value,200,1500));
  else if(t.id==='fl')S.floor=t.value;else if(t.id==='gr')S.grid=t.checked;render()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase(),o=byId(sel);
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
@@ -329,6 +365,15 @@ function tex(k){const c=document.createElement('canvas');c.width=c.height=256;co
  else if(k==='tile'){g.fillStyle='#efeee9';g.fillRect(0,0,256,256);g.strokeStyle='#cbc8c2';g.lineWidth=2;g.strokeRect(1,1,127,127);g.strokeRect(129,1,126,127);g.strokeRect(1,129,127,126);g.strokeRect(129,129,126,126)}
  else{g.fillStyle='#bdbab5';g.fillRect(0,0,256,256);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${(i%7)/90})`;g.fillRect((i*67)%256,(i*131)%256,2,2)}}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;const u=k==='wood'?144:k==='tile'?120:200;t.repeat.set(S.W/u,S.L/u);return t}
+function patTex(o){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),t=new THREE.CanvasTexture(cv);g.fillStyle=o.color;g.fillRect(0,0,256,256);
+ if(o.pat==='photo'){const im=new Image();im.onload=()=>{const k=Math.max(256/im.width,256/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(256-w)/2,(256-h)/2,w,h);t.needsUpdate=true};im.src=o.img;return t}
+ g.fillStyle='rgba(0,0,0,.22)';g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;
+ if(o.pat==='stripes')for(let x=0;x<256;x+=32)g.fillRect(x,0,16,256);
+ else if(o.pat==='checks'){for(let x=0;x<8;x++)for(let y=0;y<8;y++)if((x+y)%2)g.fillRect(x*32,y*32,32,32)}
+ else if(o.pat==='dots'){g.fillStyle='rgba(255,255,255,.75)';for(let x=16;x<256;x+=32)for(let y=16;y<256;y+=32){g.beginPath();g.arc(x,y,7,0,7);g.fill()}}
+ else if(o.pat==='wood'){g.strokeStyle='rgba(70,40,15,.32)';g.lineWidth=3;for(let y=8;y<256;y+=22){g.beginPath();g.moveTo(0,y);g.bezierCurveTo(90,y-6,170,y+6,256,y);g.stroke()}}
+ else if(o.pat==='herring'){for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=32){g.beginPath();g.moveTo(x,y+16);g.lineTo(x+16,y);g.lineTo(x+32,y+16);g.stroke()}}
+ t.needsUpdate=true;return t}
 function build3(){const{W,L}=S,F=S.fx,box=$('#v3d'),H=264;
  if(!R3){const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   box.prepend(r.domElement);r.domElement.style.display='block';
@@ -380,7 +425,10 @@ function build3(){const{W,L}=S,F=S.fx,box=$('#v3d'),H=264;
   case'plant':cy(g,hw*.6,hw*.45,35,0,0,0,0xb5764a);{const m=new THREE.Mesh(new THREE.SphereGeometry(hw,20,16),M(c));m.position.set(0,35+hw*.8,0);m.castShadow=true;g.add(m)}break;
   case'lamp':cy(g,hw*.6,hw*.6,3,0,0,0,0x333333);cy(g,1.5,1.5,140,0,3,0,0x333333);cy(g,hw*.45,hw*.8,30,0,140,0,c,{emissive:c,emissiveIntensity:.35});break;
   case'rug':{const m=bx(g,w,1,d,0,0,0,c);m.castShadow=false;break}
+  case'cust':{const h=o.h||75;if(o.shape==='round'){const m=cy(g,hw,hw,h,0,0,0,c);m.scale.z=d/w}else bx(g,w,h,d,0,0,0,c);break}
   default:bx(g,w,75,d,0,0,0,c)}
+  /* the pattern or photo goes on every part that has the item's main colour */
+  if(o.pat&&(o.pat!=='photo'||o.img)){const tx=patTex(o),hex=c.getHex();g.traverse(m=>{if(m.material&&m.material.color&&m.material.color.getHex()===hex){m.material.map=tx;m.material.color.set(0xffffff);m.material.needsUpdate=true}})}
   g.position.set(o.x,0,o.y);g.rotation.y=-o.r*Math.PI/180;sc.add(g)}
  const key=W+'x'+L;if(R3.key!==key){R3.key=key;R3.cam.position.set(-L*.38,L*.62,L*.78);R3.ctl.target.set(W/2,40,L/2);R3.ctl.update()}
  window.dispatchEvent(new Event('resize'))}
